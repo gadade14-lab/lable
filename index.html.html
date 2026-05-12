@@ -1,0 +1,378 @@
+CUSTOMER FILE NAME: `sticker.html`
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sticker Software</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f1f5f9;
+padding:15px;
+}
+
+.main{
+max-width:1000px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+font-size:40px;
+color:#2563eb;
+margin-bottom:20px;
+}
+
+.activation{
+background:#fff7ed;
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;
+}
+
+input{
+padding:14px;
+font-size:18px;
+border-radius:10px;
+border:2px solid #cbd5e1;
+width:100%;
+}
+
+button{
+padding:15px 25px;
+font-size:20px;
+font-weight:bold;
+border:none;
+border-radius:12px;
+cursor:pointer;
+}
+
+.generate{
+background:#2563eb;
+color:white;
+}
+
+.print{
+background:#16a34a;
+color:white;
+}
+
+.buttons{
+margin-top:20px;
+display:flex;
+gap:15px;
+justify-content:center;
+}
+
+.a4{
+width:210mm;
+min-height:297mm;
+background:white;
+margin:20px auto;
+padding:10mm;
+
+display:grid;
+grid-template-columns:repeat(3,6cm);
+
+column-gap:2mm;
+row-gap:2mm;
+
+justify-content:center;
+align-content:start;
+}
+
+.sticker{
+width:6cm;
+height:4cm;
+border:2px solid black;
+border-radius:10px;
+padding:6px;
+font-size:10px;
+background:white;
+}
+
+.title{
+font-size:11px;
+font-weight:bold;
+text-align:center;
+border-bottom:1px solid #ccc;
+margin-bottom:4px;
+}
+
+.line{
+margin-bottom:2px;
+}
+
+@media print{
+
+.main{
+display:none;
+}
+
+body{
+background:white;
+}
+}
+
+</style>
+</head>
+<body>
+
+<div class="main">
+
+<h1>STICKER SOFTWARE</h1>
+
+<div class="activation">
+
+<h2>Software Activation</h2>
+
+<input type="text"
+id="activationKey"
+placeholder="Enter Activation Key">
+
+<br><br>
+
+<button class="generate"
+onclick="activateSoftware()">
+
+Activate Software
+
+</button>
+
+</div>
+
+<div class="grid">
+
+<input type="text"
+id="company"
+placeholder="Party Name"
+list="partyList">
+
+<datalist id="partyList"></datalist>
+
+<input type="text"
+id="exim"
+placeholder="EXIM Code">
+
+<input type="text"
+id="product"
+placeholder="Product Name">
+
+<input type="text"
+id="email"
+placeholder="Email">
+
+<input type="text"
+id="country"
+placeholder="Country">
+
+<input type="text"
+id="mrp"
+placeholder="MRP">
+
+<input type="number"
+id="qty"
+value="12">
+
+</div>
+
+<div class="buttons">
+
+<button class="generate"
+onclick="generateStickers()">
+
+Generate Stickers
+
+</button>
+
+<button class="print"
+onclick="window.print()">
+
+Print A4
+
+</button>
+
+</div>
+
+</div>
+
+<div class="a4" id="sheet"></div>
+
+<script>
+
+function activateSoftware(){
+
+let entered =
+document.getElementById('activationKey')
+.value
+.trim()
+.toUpperCase();
+
+let savedKey =
+localStorage.getItem('licenseKey');
+
+let expiry =
+parseInt(localStorage.getItem('licenseExpiry'));
+
+if(
+entered === savedKey &&
+new Date().getTime() < expiry
+){
+
+localStorage.setItem('activated','yes');
+
+alert('Software Activated');
+
+}else{
+
+alert('Invalid or Expired Key');
+}
+}
+
+function loadPartyList(){
+
+let parties =
+JSON.parse(
+localStorage.getItem('parties')
+) || [];
+
+let partyList =
+document.getElementById('partyList');
+
+partyList.innerHTML='';
+
+parties.forEach(p=>{
+
+let option =
+document.createElement('option');
+
+option.value = p;
+
+partyList.appendChild(option);
+
+});
+}
+
+function generateStickers(){
+
+let activated =
+localStorage.getItem('activated');
+
+if(activated !== 'yes'){
+
+alert('Activate Software First');
+
+return;
+}
+
+let qty =
+parseInt(
+document.getElementById('qty').value
+);
+
+let company =
+document.getElementById('company').value;
+
+let exim =
+document.getElementById('exim').value;
+
+let product =
+document.getElementById('product').value;
+
+let email =
+document.getElementById('email').value;
+
+let country =
+document.getElementById('country').value;
+
+let mrp =
+document.getElementById('mrp').value;
+
+let parties =
+JSON.parse(
+localStorage.getItem('parties')
+) || [];
+
+if(company && !parties.includes(company)){
+
+parties.push(company);
+
+localStorage.setItem(
+'parties',
+JSON.stringify(parties)
+);
+}
+
+loadPartyList();
+
+let sheet =
+document.getElementById('sheet');
+
+sheet.innerHTML='';
+
+for(let i=0;i<qty;i++){
+
+let div =
+document.createElement('div');
+
+div.className='sticker';
+
+div.innerHTML=`
+
+<div class="title">
+Imported & Distributed By
+</div>
+
+<div class="line">
+<b>${company}</b>
+</div>
+
+<div class="line">
+<b>EXIM:</b> ${exim}
+</div>
+
+<div class="line">
+<b>Product:</b> ${product}
+</div>
+
+<div class="line">
+<b>Email:</b> ${email}
+</div>
+
+<div class="line">
+<b>Country:</b> ${country}
+</div>
+
+<div class="line">
+<b>MRP:</b> ${mrp}
+</div>
+
+`;
+
+sheet.appendChild(div);
+}
+}
+
+window.onload=function(){
+loadPartyList();
+}
+
+</script>
+
+</body>
+</html>
+```
